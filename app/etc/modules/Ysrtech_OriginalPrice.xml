@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<config>
+    <modules>
+        <Ysrtech_OriginalPrice>
+            <active>true</active>
+            <codePool>local</codePool>
+        </Ysrtech_OriginalPrice>
+    </modules>
+</config>

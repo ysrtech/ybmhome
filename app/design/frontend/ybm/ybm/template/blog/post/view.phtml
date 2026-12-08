@@ -1,0 +1,52 @@
+<?php
+$_post = $this->getPost();
+$_helper = Mage::helper('blog');
+$_authorHelper = Mage::helper('blog/author');
+$_commentHelper = Mage::helper('blog/post_comment');
+?>
+<article id="post-<?php echo $_post->getId() ?>" class="blog-post-view">
+    <header class="blog-entry-header">
+        <h2 class="blog-entry-title"><?php echo $_post->getTitle() ?></h2>
+          <div class="blog-entry-info">
+            
+            <span class="author">by <?php echo $_post->getAuthorName() ?></span><br>
+        <span class="date">updated on <?php echo $_helper->formatDate($_post->getCreationTime(), Zend_Date::DATE_LONG) ?></span>
+        </div>
+        <?php if($_post->getCommentCount()): ?>
+            <div class="blog-comments-link">
+                <a title="<?php echo $_helper->__('Comment on')?> <?php echo $_post->getTitle() ?>" href="<?php echo $_post->getPostUrl(array('comment')) ?>">
+                    <?php echo $_post->getCommentCount() ?> <?php echo $_post->getCommentCount() == 1 ? $_helper->__('Reply') : $_helper->__('Replies') ?>
+                </a>
+            </div>
+        <?php elseif($_commentHelper->getIsCustomerAllowedToWrite($_post)): ?>
+            <div class="blog-comments-link">
+                <a title="<?php echo $_helper->__('Comment on')?> <?php echo $_post->getTitle() ?>" href="<?php echo $_post->getPostUrl(array('response')) ?>">
+                    <?php echo $_helper->__('Leave a reply') ?>
+                </a>
+            </div>
+        <?php endif; ?>
+    </header>
+    <div class="blog-entry-content">
+        <?php echo $_post->contentHtml() ?>
+    </div>
+    <footer class="blog-entry-meta">
+        
+        <?php $_categoryCollection = $_post->getCategoryCollection() ?>
+        <?php if($_categoryCollection->count()): ?>
+        <?php echo $_helper->__('This entry was posted') ?>
+            <?php echo $_helper->__(' in ') ?>
+            <?php foreach($_categoryCollection as $_postCategory): ?>
+                <a rel="category" title="<?php echo $_helper->__('View all posts in') . ' ' . $_postCategory->getTitle() ?>" href="<?php echo $_postCategory->getCategoryUrl() ?>"><?php echo $_postCategory->getTitle() ?></a>
+            <?php endforeach; ?>
+        <?php endif; ?>
+        <?php $_tagCollection = $_post->getTagCollection() ?>
+        <?php if($_tagCollection->count()): ?>
+            <?php echo $_helper->__(' tagged ') ?>
+            <?php foreach($_tagCollection as $_postTag): ?>
+                <a rel="tag" href="<?php echo $_postTag->getTagUrl() ?>"><?php echo $_postTag->getTitle() ?></a>
+            <?php endforeach; ?>
+        <?php endif; ?>
+        
+    </footer>
+</article>
+<?php echo $this->getChildHtml('comment') ?>

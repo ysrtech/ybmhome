@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<config>
+    <modules>
+        <YSRTech_CategoryAttributes>
+            <version>0.0.1</version>
+        </YSRTech_CategoryAttributes>
+    </modules>
+ 
+    <global>
+        <models>
+            <categoryattributes>
+                <class>YSRTech_CategoryAttributes_Model</class>
+            </categoryattributes>
+        </models>
+        <resources>
+            <add_category_attribute>
+                <setup>
+                    <module>YSRTech_CategoryAttributes</module>
+                    <class>Mage_Catalog_Model_Resource_Setup</class>
+                </setup>
+                <connection>
+                    <use>core_setup</use>
+                </connection>
+            </add_category_attribute>
+            <add_category_attribute_write>
+                <connection>
+                    <use>core_write</use>
+                </connection>
+            </add_category_attribute_write>
+            <add_category_attribute_read>
+                <connection>
+                    <use>core_read</use>
+                </connection>
+            </add_category_attribute_read>
+        </resources>
+    </global>
+</config>

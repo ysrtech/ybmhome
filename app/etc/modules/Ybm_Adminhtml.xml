@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<config>
+    <modules>
+        <Ybm_Adminhtml>
+            <active>true</active>
+            <codePool>local</codePool>
+        </Ybm_Adminhtml>
+    </modules>
+</config>

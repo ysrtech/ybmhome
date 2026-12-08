@@ -1,0 +1,31 @@
+<?php
+$_comment = $this->getComment();
+$_post = $_comment->getPost();
+$_gravatarHelper = Mage::helper('blog/gravatar');
+$_gravatarSize = 44;
+$_helper = Mage::helper('blog');
+$_commentHelper = Mage::helper('blog/post_comment');
+?>
+<li id="li-comment-<?php echo $_comment->getId()?>" class="blog-comment">
+    <article id="comment-<?php echo $_comment->getId()?>" class="blog-comment">
+        <header class="blog-comment-meta">
+            <img class="blog-avatar" width="<?php echo $_gravatarSize ?>" height="<?php echo $_gravatarSize ?>" src="<?php echo $_gravatarHelper->getGravatarSrc($_comment->getAuthorEmail(), $_gravatarSize) ?>"/>
+            <cite class="fn">
+                <a rel="external nofollow" href="<?php echo $_comment->getAuthorUrl() ?>"><?php echo $_comment->getAuthorName() ?></a>
+            </cite>
+            <a href="<?php echo $_comment->getCommentUrl() ?>">
+                <time datetime="<?php echo $_comment->getCreationTime() ?>"><?php echo $_helper->formatDate($_comment->getCreationTime(), Zend_Date::DATE_LONG . ' ' . Zend_Date::TIME_SHORT) ?></time>
+            </a>
+        </header>
+        <section class="blog-comment-content"><?php echo $_comment->getContent() ?></section>
+        <?php if($_commentHelper->getIsCustomerAllowedToWrite($_post)): ?>
+            <div class="blog-reply">
+                <a class="comment-reply-link" onclick="moveReplyForm(<?php echo $_comment->getId()?>)">Reply</a>
+                <span>&darr;</span>
+            </div>
+        <?php endif; ?>
+    </article>
+    <ol class="blog-comment-children">
+        <?php echo $this->getChildHtml() ?>
+    </ol>
+</li>

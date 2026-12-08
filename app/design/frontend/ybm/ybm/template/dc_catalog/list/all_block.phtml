@@ -1,0 +1,108 @@
+<?php
+$_items = $this->getValuesCollection()->retrieveAll()->getItems();
+
+$attribute_code = $this->getData('attribute_code');
+?>
+<?php if (count($_items)): ?>
+
+    <div class="homepage-brands clearer">
+            <h2><?php echo $this->__('Our Brands');?></h2>
+            <div class="brands-container">
+                        <?php $i=0; foreach ($_items as $item): $i++;//if ($item->getFavorite() < 10): ?>
+                            <?php
+                            $_imgHtml = '';
+
+                            if (($file = Mage::getBaseDir('media') . DS . 'catalog' . DS . 'attribute' . DS . $item->getImage()) && is_file($file)) {
+                               // $imageInfo = getimagesize($file);
+                               // $width = $imageInfo[0];
+                                //$height = $imageInfo[1];
+                                
+                                $_height = 200;//($height && $height > 200)? 200 : $height;
+                                $_width = 200;//($width && $width > 200)? 200 : $width;
+                             
+
+
+                                //resizer looks in /media/catalog/product, our images are in /media/catalog/attribute
+                                //so we go one level above product with ../
+                                $_imgUrl = Mage::helper('dc_catalog/image')
+                                        ->initImage($attribute_code, $item->getImage())
+                                        ->resize($_width, $_height)->constrainOnly(true) 
+                                        ->__toString();
+
+                                $_imgHtml = '<img
+			width="' .$_width. '"
+	        src="' . $_imgUrl . '"
+	        alt="' . $this->htmlEscape($item->getValue()) . '"
+	        title="' . $this->htmlEscape($item->getValue()) . '"
+	        class="attribute-values-logo" />';
+                            }
+
+                            if ($_imgHtml) {
+                                //looks like we have a logo to show
+                                ?>
+                                <div class="item slide <?php if(count($_items) == $i): ?>last<?php endif;  ?>">
+                                    <?php /*<a  href="<?php echo $this->getUrl('/') . $item->getAttributeCode() . '/' . $item->getIdentifier(); ?>"title="<?php echo $item->getPageTitle() ?>">*/?>
+                                    <div class="item-content">
+                                        
+                                            <?php echo $_imgHtml; ?>
+                                        
+                                    </div>
+                                      <?php /*  </a>*/?>
+                                </div>
+                            <?php } ?>
+
+                            <?php //endif;  ?>
+                        <?php endforeach; ?>
+            </div>
+                 <script type="text/javascript">
+                          /*  jQuery(document).ready(function($){
+                                $('.homepage-brands .brands-container').each( function(){
+            $(this).slick({
+                infinite: false,
+                speed: 300,
+                lazyLoad: 'progressive',
+                slidesToShow: 7,
+                slidesToScroll: 7,                
+                responsive: [
+                    {
+                        breakpoint: 1024,
+                        settings: {
+                            slidesToShow: 6,
+                            slidesToScroll: 6
+                        }
+                    },
+                    {
+                        breakpoint: 800,
+                        settings: {
+                            slidesToShow: 5,
+                            slidesToScroll: 5
+                        }
+                    },
+                    {
+                        breakpoint: 700,
+                        settings: {
+                            slidesToShow: 4,
+                            slidesToScroll: 4
+                        }
+                    },
+                    {
+                        breakpoint: 500,
+                        settings: {
+                            slidesToShow: 3,
+                            slidesToScroll: 3
+                        }
+                    },
+                     {
+                        breakpoint: 300,
+                        settings: {
+                            slidesToShow: 2,
+                            slidesToScroll: 2
+                        }
+                    }
+                ]
+            });
+        });
+                            });  */
+                        </script>
+           </div>
+<?php endif; ?>

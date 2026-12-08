@@ -1,0 +1,72 @@
+<?php 
+/**
+ * This template handles individual configurable products that have been associated with a grouped product.
+ */
+?>
+
+<?php
+$_product    = $this->getProduct();
+$_attributes = Mage::helper('core')->decorateArray($this->getAllowAttributes());
+$_formId = "product_addtocart_form_".$_product->getId();
+$_formJsVar = "productAddToCartForm".$_product->getId();
+?>
+
+<form action="<?php echo $this->helper('checkout/cart')->getAddUrl($_product); ?>" method="post" 
+      id="<?php echo $_formId ?>"<?php if($_product->getOptions()): ?>  enctype="multipart/form-data"<?php endif; ?>>
+    <div class="no-display grouped">
+            <input type="hidden" name="product" value="<?php echo $_product->getId() ?>" />
+        <input type="hidden" name="related_product" id="related-products-field" value="" />
+        <input type="hidden" name="qty" id="qty" value="1" />
+    </div>
+<div class="item-info col-sm-5">
+    <?php if($_product->getImage()):?>
+    <img class="thumbnail"
+                         src="<?php echo $this->helper('catalog/image')->init($_product, 'thumbnail')->constrainOnly(true)->resize(85); ?>" />
+    <?php endif;?>
+    <h3><?php echo $_product->getName() ?></h3>
+    <?php echo $this->getPriceHtml($_product) ?>
+</div>
+<?php if ($_product->isSaleable() && count($_attributes)):?>
+<div class="item-options col-sm-7">
+
+
+    <dl>
+    <?php foreach($_attributes as $_attribute): ?>
+        <dd<?php if ($_attribute->decoratedIsLast){?> class="last"<?php }?>>
+            <div class="input-box">
+                <select name="super_attribute[<?php echo $_attribute->getAttributeId() ?>]" id="attribute<?php echo $_attribute->getAttributeId() ?>" class="small required-entry super-attribute-select_<?php echo $_product->getId()?>  ">
+                    <option><?php echo strtoupper($_attribute->getLabel()) ?></option>
+                  </select>
+              </div>
+        </dd>
+    <?php endforeach; ?>
+    </dl>
+    <script type="text/javascript">
+        var spConfig_<?php echo $_product->getId()?> = new Inchoo_Product.Config(<?php echo $this->getJsonConfig() ?>);
+    </script>
+    <div class="add-to-cart">
+       
+        <button type="button" title="<?php echo $this->__('Add to Cart') ?>" class="button btn-cart" id="<?php echo $_formJsVar ?>">
+            <span class="content"><?php echo $this->__('Add to Cart') ?></span>
+            <span class="progress"></span>
+        </button>
+        <div class="error-message" style="display: none"></div>
+    </div>
+
+    <script type="text/javascript">
+    //<![CDATA[
+            var <?php echo $_formJsVar ?> = new VarienForm('<?php echo $_formId ?>');
+            
+             <?php echo $_formJsVar ?>.submit = function(){
+                 console.log('validate');
+                    if (this.validator.validate()) {
+                           // this.form.submit();
+                    }
+            }.bind(<?php echo $_formJsVar ?>);
+           
+    //]]>
+    </script>
+    
+</div>
+<?php endif;?>
+</form>

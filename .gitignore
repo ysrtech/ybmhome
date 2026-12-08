@@ -1,0 +1,30 @@
+# Secrets / environment-specific
+/app/etc/local.xml
+/errors/local.xml
+/.htaccess.local
+*.env
+
+# Runtime / cache / sessions / logs
+/var/*
+!/var/.htaccess
+/downloader/.cache/
+/downloader/pearlib/cache/
+/downloader/pearlib/download/
+/includes/src/
+/includes/config.php
+
+# Media (large, user-uploaded; sync separately)
+/media/*
+!/media/.htaccess
+
+# Dumps / archives
+*.sql
+*.sql.gz
+*.tar.gz
+*.zip
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+/new/

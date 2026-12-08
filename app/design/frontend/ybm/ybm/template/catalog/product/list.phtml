@@ -1,0 +1,210 @@
+<?php
+/**
+ * Magento
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the Academic Free License (AFL 3.0)
+ * that is bundled with this package in the file LICENSE_AFL.txt.
+ * It is also available through the world-wide-web at this URL:
+ * http://opensource.org/licenses/afl-3.0.php
+ * If you did not receive a copy of the license and are unable to
+ * obtain it through the world-wide-web, please send an email
+ * to license@magento.com so we can send you a copy immediately.
+ *
+ * DISCLAIMER
+ *
+ * Do not edit or add to this file if you wish to upgrade Magento to newer
+ * versions in the future. If you wish to customize Magento for your
+ * needs please refer to http://www.magento.com for more information.
+ *
+ * @category    design
+ * @package     rwd_default
+ * @copyright   Copyright (c) 2006-2014 X.commerce, Inc. (http://www.magento.com)
+ * @license     http://opensource.org/licenses/afl-3.0.php  Academic Free License (AFL 3.0)
+ */
+?>
+<?php
+/**
+ * Product list template
+ *
+ * @see Mage_Catalog_Block_Product_List
+ */
+/* @var $this Mage_Catalog_Block_Product_List */
+?>
+<?php
+    $_productCollection=$this->getLoadedProductCollection();
+    $_helper = $this->helper('catalog/output');
+?>
+<?php if(!$_productCollection->count()): ?>
+<p class="note-msg"><?php echo $this->__('There are no products matching the selection.') ?></p>
+<?php else: 
+$customer = Mage::registry('customer');   
+$todayDate = Mage::app()->getLocale()->date()->toString(Varien_Date::DATETIME_INTERNAL_FORMAT);
+$catName = $this->getLayer()->getCurrentCategory()->getName();
+$isQuick = $catName == 'All Products' ? TRUE : FALSE;
+    ?>
+<div class="category-products">
+    <?php echo $this->getToolbarHtml() ?>
+<div class="products-set">
+    <?php $_collectionSize = $_productCollection->count() ?>
+    <?php $_columnCount = 4; ?>
+    <ul class="<?php echo $isQuick ? 'quick-list' : 'products-grid products-grid--max-'.$_columnCount.'-col';?>">
+        <?php $i=0; foreach ($_productCollection as $_product): if($isQuick && $i>10){break;}?>
+            <?php /*if ($i++%$_columnCount==0): ?>
+            <?php endif*/ ?>
+            <li class="item">
+                <div class="item-container">
+               
+                    
+                <?php $expired = FALSE; if($_product->getData('news_to_date') && $todayDate >= $_product->getData('news_to_date')){$expired = TRUE; } ?>
+                <?php 
+                $_finalPrice = $_product->getFinalPrice();
+                if($_product->getData('news_from_date') && $todayDate >= $_product->getData('news_from_date') && $expired == FALSE): ?>
+                   <div class="new-tag item-tag" >New</div>
+                 <?php elseif($_finalPrice < $_product->getPrice()):
+                      $groupPrice = round($_product->getGroupPrice($_product),2);
+                      if($groupPrice != $_finalPrice):
+                     ?> 
+                        <div class="special-tag item-tag"><?php echo $this->__('Sale'); ?></div>
+                    <?php endif;
+                    endif; ?>
+                
+                
+                <div class="product-image">
+                <a href="<?php echo $_product->getProductUrl() ?>" title="<?php echo $this->stripTags($this->getImageLabel($_product, 'small_image'), null, true) ?>" >
+                    <?php 
+                    if($isQuick){
+                        $_imgSize = 188;
+                    }else{
+                    $_imgSize = 240;
+                    
+                    } ?>
+                    
+                    <img id="product-collection-image-<?php echo $_product->getId(); ?>"
+                         src="" data-src="<?php echo $this->helper('catalog/image')->init($_product, 'small_image')->keepFrame(true)->constrainOnly(TRUE)->resize($_imgSize); ?>"/>
+                </a>
+                </div>
+             
+                <div class="product-info">
+                    <div class="product-details">
+                       <?php
+                        // Provides extra blocks on which to hang some features for products in the list
+                        // Features providing UI elements targeting this block will display directly below the product name
+                        if ($this->getChild('name.after')) {
+                            $_nameAfterChildren = $this->getChild('name.after')->getSortedChildren();
+                            foreach ($_nameAfterChildren as $_nameAfterChildName) {
+                                $_nameAfterChild = $this->getChild('name.after')->getChild($_nameAfterChildName);
+                                $_nameAfterChild->setProduct($_product);
+                                echo $_nameAfterChild->toHtml();
+                            }
+                        }
+                        ?>
+                    
+                    <?php if ($brand = $_product->getAttributeText('brand')): ?><div class="brand"><?php echo $brand; ?></div><?php endif; ?>
+                    <h2 class="product-name"><a href="<?php echo $_product->getProductUrl() ?>" title="<?php echo $this->stripTags($_product->getName(), null, true) ?>"><?php echo $_helper->productAttribute($_product, $_product->getName(), 'name') ?></a></h2>
+                    <div class="item-number"><?php echo $this->__('ITEM #');?>&nbsp;<?php echo strtoupper($_product->getSku())?></div>
+                    <?php if($isQuick):?>
+                        <div class="keywords" style="display: none"><?php echo $brand.' '.$_product->getName().' '.$_product->getSku();?></div>
+                    <?php endif; ?>
+                    <?php echo $this->getPriceHtml($_product, true) ?>
+                    </div>
+                    <div class="actions">
+                        <?php 
+                        $case = $_product->getCase_pack();
+                        if($case && ($customer->isLoggedIn() && $customer->getCustomerGroupId() != 1)):?>
+                                <div class="item-number">Case Pack:&nbsp;<?php echo $case; ?></div>
+                         <?php endif;?>
+                            
+                            <?php  if(!$_product->canConfigure() && $_product->isSaleable()): ?>
+                                <?php if($customer->isLoggedIn() && $customer->getCustomerGroupId() != 1):?>
+                                <?php $Id = $_product->getId(); ?>
+                                    <form action="<?php echo $this->getAddToCartUrl($_product) ?>" method="post" id="<?php echo $Id; ?>">
+                                        <div class="qty-box">
+                                            <span class="quantity-decrease" onclick="qtyDown(<?php echo $Id; ?>)" ><i class="material-icons">remove</i></span>
+                                            <input name="qty" type="text" class="input-text qty" id="qty_<?php echo $_product->getId(); ?>" 
+                                                   maxlength="5" value="<?php echo $case ? $case : 1 ?>" rel="<?php echo $case ? $case : 1 ?>" />
+                                            <span class="quantity-increase" onclick="qtyUp(<?php echo $Id; ?>)" ><i class="material-icons">add</i></span>
+                                        </div>
+                                           <button class="button btn-cart" type="submit">
+                                               <span><?php echo $this->__('Add to Cart') ?></span>
+                                           </button>
+                                       </form>
+                                <?php else: ?>
+                                <button type="button" title="<?php echo $this->__('Add to Cart') ?>" class="button btn-cart" onclick="setLocation('<?php echo $this->getAddToCartUrl($_product) ?>')"><span><span><?php echo $this->__('Add to Cart') ?></span></span></button>
+                                <?php endif; ?>
+                            <?php elseif($_product->getStockItem() && $_product->getStockItem()->getIsInStock()): ?>
+                                <a title="<?php echo $this->__('Buy Now') ?>" class="button" href="<?php echo $_product->getProductUrl() ?>"><?php echo $this->__('Buy Now') ?></a>
+                            <?php else: ?>
+                                <p class="availability out-of-stock"><span><?php echo $this->__('Out of stock') ?></span></p>
+                            <?php endif; ?>
+                           
+                       
+                        
+                    </div>
+                </div>
+             </div>
+            </li>
+            <?php /*if ($i%$_columnCount==0 || $i==$_collectionSize): ?>
+            <?php endif*/ ?>
+        <?php endforeach ?>
+    </ul>
+    <?php
+// Provides a block where additional page components may be attached, primarily good for in-page JavaScript
+if ($this->getChild('after')) {
+    $_afterChildren = $this->getChild('after')->getSortedChildren();
+    foreach ($_afterChildren as $_afterChildName) {
+        $_afterChild = $this->getChild('after')->getChild($_afterChildName);
+        //set product collection on after blocks
+        $_afterChild->setProductCollection($_productCollection);
+        echo $_afterChild->toHtml();
+    }
+}
+?>
+     </div>
+
+
+</div>
+
+
+
+
+                                 <script type="text/javascript">   
+                                    jQuery(document).ready(function($){
+                                        $('.product-image img').each(function(){
+                                            $(this).attr('src', $(this).attr('data-src', ));
+                                            $(this).parents('.product-image').addClass('unveiled');
+                                        });/*
+                                      $('.product-image img').unveil(100, function() {
+                                                    $(this).load(function() {
+                                                      $(this).parents('.product-image').addClass('unveiled');
+                                                    });
+                                                  });*/
+
+                                  });
+                                  
+                                  function qtyDown(qty_id){
+                                        var qty_el = jQuery('#qty_'+qty_id);
+                                        var qty = parseInt(qty_el.val());
+                                        var qty_inc = parseInt(qty_el.attr('rel'));
+                                         if( qty == 1) {
+                                             return false;
+                                         }
+                                         if( !isNaN( qty ) && qty > 0 ){
+                                             qty_el.val(qty - qty_inc);
+                                         }         
+                                         return false;
+                                     }
+
+                                     function qtyUp(qty_id){
+                                       var qty_el = jQuery('#qty_'+qty_id);
+                                        var qty = parseInt(qty_el.val());
+                                        var qty_inc = parseInt(qty_el.attr('rel'));
+                                         if( !isNaN( qty )) {
+                                             qty_el.val(qty + qty_inc);
+                                         }
+                                         return false;
+                                     }
+                                  </script>
+	  	
+	<?php endif; ?>  		

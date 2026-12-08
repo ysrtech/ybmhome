@@ -1,0 +1,65 @@
+<?php
+/**
+ * Magento
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the Academic Free License (AFL 3.0)
+ * that is bundled with this package in the file LICENSE_AFL.txt.
+ * It is also available through the world-wide-web at this URL:
+ * http://opensource.org/licenses/afl-3.0.php
+ * If you did not receive a copy of the license and are unable to
+ * obtain it through the world-wide-web, please send an email
+ * to license@magento.com so we can send you a copy immediately.
+ *
+ * DISCLAIMER
+ *
+ * Do not edit or add to this file if you wish to upgrade Magento to newer
+ * versions in the future. If you wish to customize Magento for your
+ * needs please refer to http://www.magento.com for more information.
+ *
+ * @category    design
+ * @package     rwd_default
+ * @copyright   Copyright (c) 2006-2014 X.commerce, Inc. (http://www.magento.com)
+ * @license     http://opensource.org/licenses/afl-3.0.php  Academic Free License (AFL 3.0)
+ */
+?>
+
+<?php $_product = $this->getProduct(); ?>
+<?php $_wishlistSubmitUrl = $this->helper('wishlist')->getAddUrl($_product); ?>
+
+<ul class="social-buttons cf">
+    <?php $_helper = $this->helper('catalog/output'); ?>
+    <?php $_productName = urlencode(trim($_helper->productAttribute($_product, $_product->getName(), 'name')))?>
+    <?php $_productImageUrl = urlencode(trim($this->helper('catalog/image')->init($_product, 'image')))?>
+    <?php $_productUrl = urlencode(trim($_product->getProductUrl()))?>
+        
+    <li>
+        <a href="https://www.pinterest.com/pin/create/button/" class="socialite pinterest-pinit" data-pin-media="<?php echo $_productImageUrl ?>"
+           data-pin-description="<?php echo $_productName ?>" data-pin-url="<?php echo $_productUrl ?>" 
+           data-pin-config="beside" data-pin-do="buttonBookmark" rel="nofollow" target="_blank"><span class="vhidden">Share on Pinterest</span></a>
+    </li>
+    <li>
+        <a href="http://twitter.com/share" class="socialite twitter-share" data-text="<?php echo $_productName ?>" data-url="<?php echo $_productUrl ?>" 
+           data-count="vertical" rel="nofollow" target="_blank"><span class="vhidden">Share on Twitter</span></a>
+    </li>
+    <li>
+        <a href="https://plus.google.com/share?url=<?php echo $_productUrl ?>" class="socialite googleplus-one" 
+           data-size="medium" data-href="<?php echo $_productUrl ?>" rel="nofollow" target="_blank"><span class="vhidden">Share on Google+</span></a>
+    </li>
+    <li>
+        <?php $_u = 'p[url]=' . $_productUrl . '&p[images][0]=' . $_productImageUrl . '&p[title]=' . $_productName . '&p[summary]=' . urlencode(trim($_helper->productAttribute($_product, nl2br($_product->getShortDescription()), 'short_description'))); ?>
+        <a href="<?php echo 'http://www.facebook.com/sharer.php?s=100&' . $_u; ?>" class="socialite facebook-like" 
+           data-href="<?php echo $_productUrl ?>" data-send="false" data-layout="button_count" data-width="60" data-show-faces="false" rel="nofollow" target="_blank">
+            <span class="vhidden">Share on Facebook</span></a>
+    </li>
+ </ul>
+
+<script>
+jQuery(document).ready(function() { 
+
+Socialite.load(jQuery('.social-buttons'));
+
+});
+</script>
+

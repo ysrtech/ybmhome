@@ -1,0 +1,29 @@
+<?php
+/**
+ * @var $this Mage_Core_Block_Template
+ */
+?>
+<div id="ajax-cart-modal" class="ajax-cart-modal" style="display: none;">
+    <div class="overlay" onclick="$('ajax-cart-modal').hide()"></div>
+    <div class="block">
+        
+        <div class="block-content">
+            <div class="success-icon"></div>
+            <p class="block-subtitle" id="ajax-cart-modal-message"></p>
+            <div class="actions">
+                
+                  <button type="button" onclick="$('ajax-cart-modal').hide()" class="button to-continue">
+                    <span><span><?php echo $this->__('Continue Shopping') ?></span></span>
+                </button>
+                <button type="button" onclick="setLocation('<?php echo Mage::getUrl('checkout/cart'); ?>')" class="button to-checkout">
+                    <span><span><?php echo $this->__('Proceed to Checkout') ?></span></span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="ajax-cart-loading-mask" class="ajax-cart-loading-mask" style="display: none;">
+    <div class="overlay"  ></div>
+    <div class="loader"></div>
+</div>

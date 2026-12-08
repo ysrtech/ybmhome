@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<layout version="0.1.0">
+    <catalognew_index_index>
+        <reference name="root">
+            <action method="setTemplate"><template>page/1column.phtml</template></action>
+        </reference>
+        <reference name="head">
+            <action method="setTitle" translate="title"><title>New Items</title></action>
+              <action method="addJs" ifconfig="configswatches/general/product_list_price_change">
+                <name>varien/product_options.js</name>
+            </action>
+            <action method="addItem" ifconfig="configswatches/general/product_list_price_change">
+                <type>skin_js</type><name>js/configurableswatches/configurable-swatch-prices.js</name>
+            </action>
+            <action method="addItem"><type>skin_js</type><name>js/configurableswatches/product-media.js</name></action>
+            <action method="addItem"><type>skin_js</type><name>js/configurableswatches/swatches-list.js</name></action>
+        </reference>
+        <reference name="breadcrumbs">
+            <action method="addCrumb">
+                <crumbName>Home</crumbName>
+                <crumbInfo><label>Home</label><title>Back to start page</title><link>/</link></crumbInfo>
+            </action>
+            <action method="addCrumb">
+                <crumbName>New Items</crumbName>
+                <crumbInfo><label>New Items</label> <title>New Items</title><url>catalognew</url></crumbInfo>
+            </action>
+        </reference> 
+        
+        <reference name="content">
+            <block type="catalognew/view" name="categorysale.products" template="catalog/product/catalognew.phtml" >
+                <block type="catalog/product_list" name="new_product_list" template="catalog/product/list.phtml" >
+                    <block type="core/text_list" name="product_list.name.after" as="name.after">
+                        <block type="core/template" name="product_list.swatches" template="configurableswatches/catalog/product/list/swatches.phtml" />
+                    </block>
+                    <block type="core/text_list" name="product_list.after" as="after" >
+                        <block type="configurableswatches/catalog_media_js_list" name="configurableswatches.media.js.list" />
+                        <block type="configurableswatches/catalog_product_list_price" name="configurableswatches.price.js.list" />
+                    </block>
+                    <block type="catalog/product_list_toolbar" name="product_list_toolbar" template="catalog/product/list/toolbar.phtml" >
+                        <block type="page/html_pager" name="product_list_toolbar_pager"/>
+
+                    </block>
+                    <action method="addColumnCountLayoutDepend"><layout>empty</layout><count>6</count></action>
+                    <action method="addColumnCountLayoutDepend"><layout>one_column</layout><count>5</count></action>
+                    <action method="addColumnCountLayoutDepend"><layout>two_columns_left</layout><count>4</count></action>
+                    <action method="addColumnCountLayoutDepend"><layout>two_columns_right</layout><count>4</count></action>
+                    <action method="addColumnCountLayoutDepend"><layout>three_columns</layout><count>3</count></action>
+                    <action method="setToolbarBlockName"><name>product_list_toolbar</name></action>
+                    <action method="setColumnCount"><count>4</count></action>
+                    
+                    </block>
+            <action method="setListCollection"/>
+            </block>
+        </reference>
+    </catalognew_index_index>
+</layout>

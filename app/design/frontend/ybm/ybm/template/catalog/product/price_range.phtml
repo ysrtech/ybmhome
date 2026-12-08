@@ -1,0 +1,156 @@
+<?php
+/**
+ * Magento
+ *
+ * NOTICE OF LICENSE
+ *
+ * This source file is subject to the Academic Free License (AFL 3.0)
+ * that is bundled with this package in the file LICENSE_AFL.txt.
+ * It is also available through the world-wide-web at this URL:
+ * http://opensource.org/licenses/afl-3.0.php
+ * If you did not receive a copy of the license and are unable to
+ * obtain it through the world-wide-web, please send an email
+ * to license@magento.com so we can send you a copy immediately.
+ *
+ * DISCLAIMER
+ *
+ * Do not edit or add to this file if you wish to upgrade Magento to newer
+ * versions in the future. If you wish to customize Magento for your
+ * needs please refer to http://www.magento.com for more information.
+ *
+ * @category    design
+ * @package     rwd_default
+ * @copyright   Copyright (c) 2006-2016 X.commerce, Inc. and affiliates (http://www.magento.com)
+ * @license     http://opensource.org/licenses/afl-3.0.php  Academic Free License (AFL 3.0)
+ */
+?>
+
+<?php
+/**
+ * Template for displaying product price in different places (products grid, product view page etc)
+ *
+ * @see Mage_Catalog_Block_Product_Abstract
+ */
+?>
+<?php
+$_coreHelper = $this->helper('core');
+$_taxHelper = $this->helper('tax');
+/* @var $_coreHelper Mage_Core_Helper_Data */
+/* @var $_weeeHelper Mage_Weee_Helper_Data */
+/* @var $_taxHelper Mage_Tax_Helper_Data */
+
+$_product = $this->getProduct();
+$_storeId = $_product->getStoreId();
+$_store = $_product->getStore();
+$_id = $_product->getId();
+$_weeeSeparator = '';
+$_simplePricesTax = ($_taxHelper->displayPriceIncludingTax() || $_taxHelper->displayBothPrices());
+$_minimalPriceValue = $_product->getMinimalPrice();
+$_minimalPriceValue = $_store->roundPrice($_store->convertPrice($_minimalPriceValue));
+$_minimalPrice = $_taxHelper->getPrice($_product, $_minimalPriceValue, $_simplePricesTax);
+$_convertedFinalPrice = $_store->roundPrice($_store->convertPrice($_product->getFinalPrice()));
+$_specialPriceStoreLabel = 'sale';
+
+
+if ($_product->isConfigurable()){
+    $_minimalPriceValue = $_product->getFinalPrice();
+    $_minimalPriceValue = $_store->roundPrice($_store->convertPrice($_minimalPriceValue));
+    $_minimalPrice = $_taxHelper->getPrice($_product, $_minimalPriceValue, $_simplePricesTax);
+    $_maximalPriceValue = $_product->getMaxPossibleFinalPrice();
+    $_maximalPriceValue = $_store->roundPrice($_store->convertPrice($_maximalPriceValue));
+    $_maximalPrice = $_taxHelper->getPrice($_product, $_maximalPriceValue, $_simplePricesTax);
+}
+
+if ($_product->isGrouped()){
+    $associatedProducts = $_product->getTypeInstance(true)->getAssociatedProducts($_product);
+    $_hasAssociatedProducts = count($associatedProducts) > 0;
+
+    if($_hasAssociatedProducts){
+        $lowest = PHP_INT_MAX;
+        $lowest_item = null;
+        $highest = 0;
+        $highest_item = null;
+
+        foreach($associatedProducts as $_item){
+            if($_item->isConfigurable()){
+                $lowPrice = $_item->getFinalPrice();
+                $highPrice = $_item->getMaxPossibleFinalPrice();
+                        $lowest = min($lowPrice, $lowest);
+                        $highest = max($highPrice, $highest);
+                        if ($lowPrice == $lowest) {
+                            
+                            $lowest_item = $lowPrice;
+                        }
+                        if ($highPrice== $highest) {
+                            
+                            $highest_item = $highPrice;
+                        }
+                
+            }    
+      }
+}
+
+}
+    if($lowest_item != NULL){
+        $_minimalPriceValue = $lowest_item;
+        $_minimalPriceValue = $_store->roundPrice($_store->convertPrice($_minimalPriceValue));
+        $_minimalPrice = $_taxHelper->getPrice($_product, $lowest_item, $_simplePricesTax);
+    }
+    
+    if($highest_item != NULL){
+        $_maximalPriceValue = $highest_item;
+        $_maximalPriceValue = $_store->roundPrice($_store->convertPrice($_maximalPriceValue));
+        $_maximalPrice = $_taxHelper->getPrice($_product, $highest_item, $_simplePricesTax);
+    }
+
+?>
+
+<?php if (!$_product->isGrouped() && !$_product->isConfigurable()): ?>
+  
+    <div class="price-box">
+    <?php $_convertedPrice = $_store->roundPrice($_store->convertPrice($_product->getPrice())); ?>
+    <?php $_price = $_taxHelper->getPrice($_product, $_convertedPrice); ?>
+    <?php $_regularPrice = $_taxHelper->getPrice($_product, $_convertedPrice, $_simplePricesTax); ?>
+    <?php $_finalPrice = $_taxHelper->getPrice($_product, $_convertedFinalPrice) ?>
+
+    <?php if ($_finalPrice >= $_price): ?>
+                <span class="regular-price" id="product-price-<?php echo $_id ?><?php echo $this->getIdSuffix() ?>">
+                    <?php if ($_finalPrice == $_price): ?>
+                        <?php echo $_coreHelper->formatPrice($_price, true) ?>
+                    <?php else: ?>
+                        <?php echo $_coreHelper->formatPrice($_finalPrice, true) ?>
+                    <?php endif; ?>
+                </span>
+    <?php else: /* if ($_finalPrice == $_price): */ ?>
+            <p class="old-price">
+                <span class="price-label"><?php echo $this->__('reg') ?></span>
+                <span class="price" id="old-price-<?php echo $_id ?><?php echo $this->getIdSuffix() ?>">
+                    <?php echo $_coreHelper->formatPrice($_regularPrice, false) ?>
+                </span>
+            </p>
+            <p class="special-price">
+                    <span class="price-label"><?php echo $_specialPriceStoreLabel ?></span>
+                <span class="price" id="product-price-<?php echo $_id ?><?php echo $this->getIdSuffix() ?>">
+                    <?php echo $_coreHelper->formatPrice($_finalPrice, false) ?>
+                </span>
+            </p>
+</div>
+<?php endif; /* if ($_finalPrice == $_price): */ ?>
+
+
+<?php else: /* if (!$_product->isGrouped()): */ ?>
+
+        <div class="price-box">
+            <p class="price-range">
+                    <span class="price" id="product-minimal-price-<?php echo $_id ?><?php echo $this->getIdSuffix() ?>">
+                        <?php echo $_coreHelper->formatPrice($_minimalPrice, false) ?>
+                    </span>
+                    <?php if($_maximalPrice >$_minimalPrice): ?> - 
+                    <span class="price" id="product-maximal-price-<?php echo $_id ?><?php echo $this->getIdSuffix() ?>">
+                        <?php echo $_coreHelper->formatPrice($_maximalPrice, false) ?>
+                    </span>
+                    <?php endif;?>
+            </p>
+        </div>
+
+<?php endif; /* if (!$_product->isGrouped()): */ ?>

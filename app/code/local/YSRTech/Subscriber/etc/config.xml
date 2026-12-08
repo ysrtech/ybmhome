@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<config>
+    <modules>
+        <YSRTech_Subscriber>
+            <version>1.0.0</version>
+        </YSRTech_Subscriber>
+    </modules>
+    <global>
+        <models>
+            <ysrtech_subscriber>
+                <class>YSRTech_Subscriber_Model</class>
+            </ysrtech_subscriber>
+        </models>
+        <resources>
+            <ysrtech_subscriber_setup>
+                <setup>
+                    <module>YSRTech_Subscriber</module>
+                </setup>
+            </ysrtech_subscriber_setup>
+        </resources>
+      
+    </global>
+    <frontend>
+        <events>
+            <newsletter_subscriber_save_before>
+                <observers>
+                    <ysrtech_subscriber_save_additional>
+                        <class>ysrtech_subscriber/observer</class>
+                        <method>saveAdditionalData</method>
+                    </ysrtech_subscriber_save_additional>
+                </observers>
+            </newsletter_subscriber_save_before>
+        </events>
+    </frontend>
+    <adminhtml>
+        <events>
+            <core_block_abstract_prepare_layout_before>
+                <observers>
+                    <ysrtech_subscriber_add_column>
+                        <class>ysrtech_subscriber/observer</class>
+                        <method>addGridColumn</method>
+                    </ysrtech_subscriber_add_column>
+                </observers>
+            </core_block_abstract_prepare_layout_before>
+        </events>
+    </adminhtml>
+</config>

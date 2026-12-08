@@ -1,0 +1,24 @@
+<?php
+	$_attr = $this->getAttributeInfo();
+
+	$_externalUrlLabel=$_attr->getExternalUrlLabel();
+?>
+<h2 class="category-name"><?php echo $this->htmlEscape($_attr->getName()) ?></h2>
+<div class="attribute-info">
+    
+<?php if (1 == $this->getCurrentPage()): ?>
+
+	 <div class="attribute-logo" ><?php  echo $this->getChildHtml('attributeinfo.logo');?></div>
+
+	<?php if($_description=$this->getDescription()): ?>
+		<p class="attribute-description" ><?php echo $_description; ?></p>
+	<?php endif; ?>
+
+	<?php if(($_externalUrl=$_attr->getExternalUrl()) > ''): ?>
+		<p class="attribute-external-url"><a href="<?php echo $_externalUrl; ?>" target="_blank" title="<?php echo $_externalUrlLabel?>">
+			<?php echo ($_externalUrlLabel > '') ? $_externalUrlLabel : $_externalUrl ?>
+		</a></p>
+	<?php endif; ?>
+
+<?php endif; ?>
+</div>
