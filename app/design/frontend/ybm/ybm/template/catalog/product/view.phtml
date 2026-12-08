@@ -34,10 +34,47 @@
 <?php $_helper = $this->helper('catalog/output'); ?>
 <?php $_product = $this->getProduct(); 
 $customer = Mage::registry('customer');
+// UPC (barcode) is shown to logged-in customers. For configurable products, each variation's UPC
+// is passed to the page so it can replace the parent's UPC when a variation is selected.
+$showUpc = $customer && $customer->isLoggedIn();
+$upc = $showUpc ? $_product->getUpc() : '';
+$childUpcs = array();
+if ($showUpc && $_product->isConfigurable()) {
+    $children = $_product->getTypeInstance(true)->getUsedProductCollection($_product)->addAttributeToSelect('upc');
+    foreach ($children as $child) {
+        if ($child->getUpc()) {
+            $childUpcs[$child->getId()] = (string) $child->getUpc();
+        }
+    }
+}
 ?>
 <script type="text/javascript">
     var optionsPrice = new Product.OptionsPrice(<?php echo $this->getJsonConfig() ?>);
 </script>
+<?php if ($childUpcs): ?>
+<script type="text/javascript">
+//<![CDATA[
+(function () {
+    var parentUpc = <?php echo Mage::helper('core')->jsonEncode((string) $upc) ?>;
+    var childUpcs = <?php echo Mage::helper('core')->jsonEncode($childUpcs) ?>;
+    function showUpc(productId) {
+        var upc = (productId && childUpcs[productId]) ? childUpcs[productId] : parentUpc;
+        $$('.product-upc-wrap').each(function (wrap) {
+            wrap.select('.product-upc').each(function (el) { el.update(upc ? upc.escapeHTML() : ''); });
+            wrap.setStyle({display: upc ? '' : 'none'});
+        });
+    }
+    if (typeof Product !== 'undefined' && Product.Config && Product.Config.prototype.updateProductSku) {
+        var updateProductSku = Product.Config.prototype.updateProductSku;
+        Product.Config.prototype.updateProductSku = function (productId) {
+            updateProductSku.apply(this, arguments);
+            showUpc(productId);
+        };
+    }
+})();
+//]]>
+</script>
+<?php endif; ?>
 <div id="messages_product_view"><?php echo $this->getMessagesBlock()->toHtml() ?></div>
 <div class="product-view<?php if ($_product->getTypeId() == 'grouped'):?> type-group<?php endif;?>">
     <div class="product-essential">
@@ -54,7 +91,7 @@ $customer = Mage::registry('customer');
                 <div class="product-name">
                     <h1><?php echo $_helper->productAttribute($_product, $_product->getName(), 'name') ?></h1>
                     <div class="item-number"><?php echo $this->__('ITEM #');?>&nbsp;<span class="product-sku"><?php echo $_product->getSku()?></span></div>
-                    <?php if($customer->isLoggedIn() && $upc = $_product->getUpc()):?><div class="item-number"><?php echo $this->__('UPC');?>&nbsp;<?php echo $upc; ?></div><?php endif;?>
+                    <?php if($showUpc && ($upc || $childUpcs)):?><div class="item-number product-upc-wrap"<?php if(!$upc):?> style="display:none"<?php endif;?>><?php echo $this->__('UPC');?>&nbsp;<span class="product-upc"><?php echo $this->escapeHtml($upc); ?></span></div><?php endif;?>
                 </div>
                 <?php echo $this->getChildHtml('media') ?>
             </div>
@@ -65,7 +102,7 @@ $customer = Mage::registry('customer');
                     <span class="h1"><?php echo $_helper->productAttribute($_product, $_product->getName(), 'name') ?></span>
                 </div>
                 <div class="item-number"><?php echo $this->__('ITEM #');?>&nbsp;<span class="product-sku"><?php echo $_product->getSku()?></span></div>
-                <?php if($customer->isLoggedIn() && $upc):?><div class="item-number"><?php echo $this->__('UPC');?>&nbsp;<?php echo $upc; ?></div><?php endif;?>
+                <?php if($showUpc && ($upc || $childUpcs)):?><div class="item-number product-upc-wrap"<?php if(!$upc):?> style="display:none"<?php endif;?>><?php echo $this->__('UPC');?>&nbsp;<span class="product-upc"><?php echo $this->escapeHtml($upc); ?></span></div><?php endif;?>
                 <?php echo $this->getReviewsSummaryHtml($_product) ?>
                  <div class="price-info">
                         <?php echo $this->getPriceHtml($_product); ?>

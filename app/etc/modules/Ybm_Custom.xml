@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<config>
+    <modules>
+        <Ybm_Custom>
+            <active>true</active>
+            <codePool>local</codePool>
+            <depends>
+                <Auctane_Api/>
+                <Meanbee_Shippingrules/>
+                <Mage_CatalogSearch/>
+            </depends>
+        </Ybm_Custom>
+    </modules>
+</config>

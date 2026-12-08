@@ -1,0 +1,67 @@
+<?xml version="1.0"?>
+<!--
+    YBM Home site fixes:
+    - ShipStation: ship notifications ship every matching line item, not just the first
+    - Shipping Rules: rules can charge a percentage of the order subtotal
+    - Search: barcodes typed or scanned with/without a leading zero still match
+-->
+<config>
+    <modules>
+        <Ybm_Custom>
+            <version>1.0.0</version>
+        </Ybm_Custom>
+    </modules>
+    <global>
+        <models>
+            <ybm_custom>
+                <class>Ybm_Custom_Model</class>
+            </ybm_custom>
+            <auctaneapi>
+                <rewrite>
+                    <action_shipnotify>Ybm_Custom_Model_Shipstation_Shipnotify</action_shipnotify>
+                </rewrite>
+            </auctaneapi>
+            <meanship>
+                <rewrite>
+                    <carrier>Ybm_Custom_Model_Shipping_Carrier</carrier>
+                </rewrite>
+            </meanship>
+        </models>
+        <blocks>
+            <ybm_custom>
+                <class>Ybm_Custom_Block</class>
+            </ybm_custom>
+            <meanship>
+                <rewrite>
+                    <adminhtml_rules_edit_form>Ybm_Custom_Block_Adminhtml_Shippingrules_Form</adminhtml_rules_edit_form>
+                    <adminhtml_rules_grid>Ybm_Custom_Block_Adminhtml_Shippingrules_Grid</adminhtml_rules_grid>
+                </rewrite>
+            </meanship>
+        </blocks>
+        <helpers>
+            <ybm_custom>
+                <class>Mage_Core_Helper_Data</class>
+            </ybm_custom>
+        </helpers>
+        <resources>
+            <ybm_custom_setup>
+                <setup>
+                    <module>Ybm_Custom</module>
+                    <class>Mage_Core_Model_Resource_Setup</class>
+                </setup>
+            </ybm_custom_setup>
+        </resources>
+    </global>
+    <frontend>
+        <events>
+            <controller_action_predispatch_catalogsearch_result_index>
+                <observers>
+                    <ybm_custom_barcode_search>
+                        <class>ybm_custom/search_observer</class>
+                        <method>normalizeBarcodeQuery</method>
+                    </ybm_custom_barcode_search>
+                </observers>
+            </controller_action_predispatch_catalogsearch_result_index>
+        </events>
+    </frontend>
+</config>
